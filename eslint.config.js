@@ -155,6 +155,23 @@ export default [
     },
   })),
 
+  // Coercion library source files - must handle arbitrary input types
+  {
+    files: ['src/coercers/**/*.ts', 'src/utilities/**/*.ts', 'src/tool-parameters/**/*.ts', 'src/create-schema.ts', 'src/index.ts'],
+    rules: {
+      // Coercion requires handling unknown/any inputs by design
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-redundant-type-constituents': 'off',
+      '@typescript-eslint/restrict-template-expressions': 'off',
+      '@typescript-eslint/no-base-to-string': 'off',
+    },
+  },
+
   // Test file overrides - looser restrictions for testing
   {
     files: testFiles,
@@ -201,6 +218,11 @@ export default [
       // Allow unused vars/args in tests (common with mock callbacks, setup fixtures)
       '@typescript-eslint/no-unused-vars': 'off',
       'unused-imports/no-unused-vars': 'off',
+
+      // Allow edge case testing patterns
+      'no-sparse-arrays': 'off', // Testing sparse array coercion
+      'prefer-rest-params': 'off', // Testing arguments object handling
+      'no-loss-of-precision': 'off', // Testing large number edge cases
     },
   },
 

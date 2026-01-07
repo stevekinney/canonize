@@ -1,6 +1,6 @@
 {
   "name": "canonize",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Aggressive type coercion for Zod schemas. Wrap any Zod schema with intelligent coercion that handles edge cases, maintains type safety, and lets validation focus on business logic.",
   "keywords": [
     "zod",

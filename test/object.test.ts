@@ -9,6 +9,14 @@ const PersonSchema = z.object({
 });
 
 // From objects - pass through with property coercion
+it('accepts raw object shapes', () => {
+  const schema = canonize({ name: z.string(), age: z.number() });
+  expect(schema.parse({ name: 'Alice', age: '30' })).toEqual({
+    name: 'Alice',
+    age: 30,
+  });
+});
+
 it('correctly parses a valid object', () => {
   const schema = canonize(PersonSchema);
   expect(schema.parse({ name: 'Alice', age: 30 })).toEqual({

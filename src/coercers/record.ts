@@ -10,7 +10,7 @@ import { isPlainObject } from '../utilities/type-detection.js';
 export function coerceToRecord(
   value: unknown,
   valueSchema: z.ZodTypeAny,
-  coerceValue: (v: unknown, tracker: CircularTracker) => unknown,
+  coerceValue: (key: string, v: unknown, tracker: CircularTracker) => unknown,
   tracker = new CircularTracker(),
 ): Record<string, unknown> {
   // Check circular reference
@@ -31,7 +31,7 @@ export function coerceToRecord(
       if (canBeCircular(val) && tracker.has(val)) {
         throwCircular();
       }
-      result[key] = coerceValue(val, tracker);
+      result[key] = coerceValue(key, val, tracker);
     }
     return result;
   }
@@ -65,7 +65,7 @@ export function coerceToRecord(
         if (canBeCircular(val) && tracker.has(val)) {
           throwCircular();
         }
-        result[String(key)] = coerceValue(val, tracker);
+        result[String(key)] = coerceValue(String(key), val, tracker);
       }
       return result;
     }
@@ -77,7 +77,7 @@ export function coerceToRecord(
       if (canBeCircular(val) && tracker.has(val)) {
         throwCircular();
       }
-      result[String(index)] = coerceValue(val, tracker);
+      result[String(index)] = coerceValue(String(index), val, tracker);
     });
     return result;
   }
@@ -90,7 +90,7 @@ export function coerceToRecord(
       if (canBeCircular(val) && tracker.has(val)) {
         throwCircular();
       }
-      result[String(key)] = coerceValue(val, tracker);
+      result[String(key)] = coerceValue(String(key), val, tracker);
     }
     return result;
   }
@@ -104,7 +104,7 @@ export function coerceToRecord(
       if (canBeCircular(val) && tracker.has(val)) {
         throwCircular();
       }
-      result[String(index)] = coerceValue(val, tracker);
+      result[String(index)] = coerceValue(String(index), val, tracker);
       index++;
     }
     return result;
@@ -122,7 +122,7 @@ export function coerceToRecord(
       if (canBeCircular(val) && tracker.has(val)) {
         throwCircular();
       }
-      result[key] = coerceValue(val, tracker);
+      result[key] = coerceValue(key, val, tracker);
     }
     return result;
   }

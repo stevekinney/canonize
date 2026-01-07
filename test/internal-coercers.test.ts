@@ -24,7 +24,7 @@ describe('coerceToArray', () => {
     const arr: unknown[] = [1, 2, 3];
     tracker.add(arr);
 
-    expect(() => coerceToArray(arr, z.string(), (v) => String(v), tracker)).toThrow(
+    expect(() => coerceToArray(arr, z.string(), (_index, v) => String(v), tracker)).toThrow(
       'Circular reference',
     );
   });
@@ -358,7 +358,7 @@ describe('coerceToObject', () => {
 });
 
 describe('coerceToRecord', () => {
-  const passthrough = (val: unknown) => val;
+  const passthrough = (_key: string, val: unknown) => val;
 
   it('detects circular record values', () => {
     const tracker = new CircularTracker();
@@ -459,7 +459,7 @@ describe('coerceToRecord', () => {
       foo: string;
     };
     value.foo = 'bar';
-    const result = coerceToRecord(value, z.string(), (v) => v);
+    const result = coerceToRecord(value, z.string(), (_key, v) => v);
     expect(result).toEqual({ foo: 'bar' });
   });
 });

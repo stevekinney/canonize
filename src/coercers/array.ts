@@ -10,7 +10,7 @@ import { isArrayLike, isPlainObject } from '../utilities/type-detection.js';
 export function coerceToArray(
   value: unknown,
   _elementSchema: z.ZodTypeAny,
-  coerceElement: (v: unknown, tracker: CircularTracker) => unknown,
+  coerceElement: (index: number, v: unknown, tracker: CircularTracker) => unknown,
   tracker = new CircularTracker(),
 ): unknown[] {
   // null → empty array
@@ -32,7 +32,7 @@ export function coerceToArray(
         if (canBeCircular(value[i]) && tracker.has(value[i])) {
           throwCircular();
         }
-        result[i] = coerceElement(value[i], tracker);
+        result[i] = coerceElement(i, value[i], tracker);
       }
       // Leave holes as undefined (sparse)
     }
@@ -54,32 +54,32 @@ export function coerceToArray(
     // Try JSON parsing
     const json = tryParseJSON(trimmed);
     if (Array.isArray(json)) {
-      return json.map((v) => coerceElement(v, tracker));
+      return json.map((v, index) => coerceElement(index, v, tracker));
     }
 
     // Try CSV
     const csv = tryParseCSV(trimmed);
     if (csv) {
-      return csv.map((v) => coerceElement(v, tracker));
+      return csv.map((v, index) => coerceElement(index, v, tracker));
     }
 
     // Single value
-    return [coerceElement(trimmed, tracker)];
+    return [coerceElement(0, trimmed, tracker)];
   }
 
   // Set → array
   if (value instanceof Set) {
-    return Array.from(value).map((v) => coerceElement(v, tracker));
+    return Array.from(value).map((v, index) => coerceElement(index, v, tracker));
   }
 
   // Map → array of values
   if (value instanceof Map) {
-    return Array.from(value.values()).map((v) => coerceElement(v, tracker));
+    return Array.from(value.values()).map((v, index) => coerceElement(index, v, tracker));
   }
 
   // TypedArray → array
   if (ArrayBuffer.isView(value)) {
-    return Array.from(value as any).map((v) => coerceElement(v, tracker));
+    return Array.from(value as any).map((v, index) => coerceElement(index, v, tracker));
   }
 
   // Array-like object → array
@@ -89,7 +89,7 @@ export function coerceToArray(
     const result: unknown[] = [];
     for (let i = 0; i < length; i++) {
       if (i in obj) {
-        result[i] = coerceElement(obj[i], tracker);
+        result[i] = coerceElement(i, obj[i], tracker);
       }
       // Leave holes as undefined (sparse)
     }
@@ -99,9 +99,9 @@ export function coerceToArray(
   // Plain object → array of values
   if (isPlainObject(value)) {
     const values = Object.values(value);
-    return values.map((v) => coerceElement(v, tracker));
+    return values.map((v, index) => coerceElement(index, v, tracker));
   }
 
   // Single value → array with one element
-  return [coerceElement(value, tracker)];
+  return [coerceElement(0, value, tracker)];
 }

@@ -2,6 +2,8 @@
 
 **Aggressive type coercion for Zod schemas.**
 
+Canonize exists for the messy middle ground between "invalid" and "usable." When working with LLM tool calls, you might get a parameters object that does not match your schema exactly, but it is close enough to work. Canonize takes any Zod schema and returns a version that tries its hardest to coerce incoming input into the shape you expect.
+
 ## The Problem
 
 You've defined a beautiful Zod schema:
@@ -92,6 +94,28 @@ schema.parse({ name: 123, age: '30', active: 'yes', tags: 'a,b,c' });
 // { name: '123', age: 30, active: true, tags: ['a', 'b', 'c'] }
 ```
 
+## Armorer Integration
+
+Canonize works cleanly with Armorer tool schemas. Wrap the schema (or raw shape) with `canonize` so LLM arguments are coerced before execution.
+
+```typescript
+import { createTool } from 'armorer';
+import { canonize } from 'canonize';
+import { z } from 'zod';
+
+const addNumbers = createTool({
+  name: 'add-numbers',
+  description: 'Add two numbers together',
+  schema: canonize({
+    a: z.number(),
+    b: z.number(),
+  }),
+  async execute({ a, b }) {
+    return a + b;
+  },
+});
+```
+
 ---
 
 ## API Reference
@@ -129,6 +153,41 @@ arraySchema.parse(42); // [42]
 - Composites: `union`, `discriminatedUnion`, `intersection`
 - Special: `enum`, `literal`, `any`, `unknown`, `custom`
 - Wrappers: `optional`, `nullable`, `default`, `catch`, `readonly`, `lazy`
+
+---
+
+### Diagnostics
+
+#### `safeParseWithReport(schema, input)`
+
+Coerces inputs and returns a report of what changed alongside the parse result.
+
+```typescript
+import { safeParseWithReport } from 'canonize';
+import { z } from 'zod';
+
+const schema = z.object({ count: z.number(), enabled: z.boolean() });
+const result = safeParseWithReport(schema, { count: '42', enabled: 'yes' });
+
+if (result.success) {
+  console.log(result.data);
+}
+console.log(result.report.warnings);
+```
+
+#### `coerceWithReport(schema, input)`
+
+Returns the coerced value plus warnings without running validation.
+
+#### `createRepairHints(error, options?)`
+
+Generates compact, LLM-friendly suggestions from a `ZodError`.
+
+```typescript
+import { createRepairHints } from 'canonize';
+
+const hints = createRepairHints(result.error);
+```
 
 ---
 

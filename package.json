@@ -1,6 +1,6 @@
 {
   "name": "canonize",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Aggressive type coercion for Zod schemas. Wrap any Zod schema with intelligent coercion that handles edge cases, maintains type safety, and lets validation focus on business logic.",
   "keywords": [
     "zod",
@@ -41,12 +41,13 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "src",
     "LICENSE",
     "README.md"
   ],
   "scripts": {
     "build": "bun run build:js && bun run build:types",
-    "build:js": "bun build ./src/index.ts ./src/tool-parameters/index.ts --outdir=dist --target=browser --format=esm --splitting --sourcemap=external --external=zod",
+    "build:js": "bun build ./src/index.ts ./src/tool-parameters/index.ts --outdir=dist --target=browser --format=esm --splitting --sourcemap=linked --external=zod",
     "build:types": "tsc -p tsconfig.build.json",
     "clean": "rm -rf dist coverage node_modules/.cache",
     "dev": "bun --watch run src/index.ts",
